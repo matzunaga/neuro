@@ -25,6 +25,8 @@
 .soma-app .credit{max-height:64vh}
 .soma-app .credit dl{grid-template-columns:1fr;gap:.2rem}
 .soma-app .credit dd{margin-bottom:.6rem}
+/* the title grows on wide screens, so the legend moves down with it */
+.soma-app .key{translate:0 max(0px,calc(clamp(3rem,13vw,6.5rem) - 3.2rem))}
 </style>
 </head>
 <body>
