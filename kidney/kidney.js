@@ -71,6 +71,42 @@ function build(meta,bin){
   specks.sp=sp;svao=cloud(specks,gl.DYNAMIC_DRAW);
 }
 
+/* leader lines: each label stays put, its line ends on one fixed spot of the model */
+const NS='http://www.w3.org/2000/svg';let leads=[];
+function anchors(){
+  const most=(list,score)=>{let best,at;for(const p of list)for(let i=0;i<p.P.length;i+=3){const v=[p.P[i],p.P[i+1],p.P[i+2]],s=score(v);if(best===undefined||s>best){best=s;at=v}}return at};
+  const of=(k,id)=>parts.filter(p=>p.kind===k&&(!id||p.id===id));
+  const middle=p=>[0,1,2].map(k=>{let s=0;for(let i=k;i<p.P.length;i+=3)s+=p.P[i];return s*3/p.P.length});
+  const near=(list,t)=>most(list,v=>-Math.hypot(v[0]-t[0],v[1]-t[1],v[2]-t[2]));
+  const byHeight=of('pyramid').map(p=>({p,c:middle(p)})).sort((a,b)=>b.c[1]-a.c[1]);
+  const low=of('papilla',byHeight[byHeight.length-2].p.id)[0]||of('papilla')[0];
+  const spot={
+    capsule:most(of('capsule'),v=>v[2]+v[1]*.9),
+    cortex:most(of('cortex'),v=>v[0]+v[1]*.9),
+    column:most(of('column'),v=>-v[2]-v[1]*.8),
+    pyramid:near([byHeight[Math.floor(byHeight.length*.65)].p],byHeight[Math.floor(byHeight.length*.65)].c),
+    papilla:near([low],middle(low)),
+    hilum:most(of('hilum'),v=>v[2]-Math.abs(v[1]+8)*.8)};
+  leads=[...document.querySelectorAll('.tags li')].map(li=>{
+    const make=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);$('leads').appendChild(e);return e};
+    return{li,p:spot[li.dataset.part],line:make('polyline',{fill:'none',stroke:'#282828','stroke-width':1}),
+      dot:make('circle',{r:3.5,fill:li.dataset.color,stroke:'#282828','stroke-width':1})}});
+}
+function lead(rot,focal,dist,dpr,W,H){
+  const base=$('leads').getBoundingClientRect();
+  for(const L of leads){
+    const[x,y,z]=L.p,q=[0,1,2].map(k=>rot[k]*x+rot[3+k]*y+rot[6+k]*z),f=focal/(dist-q[2])/dpr;
+    const px=W/2+q[0]*f,py=H*.55-q[1]*f,r=L.li.getBoundingClientRect();
+    const left=r.left-base.left<W/2,sx=left?r.right-base.left+8:r.left-base.left-8,sy=r.top-base.top+r.height/2;
+    const seen=px>8&&px<W-8&&py>8&&py<H-8;
+    L.line.style.display=L.dot.style.display=seen?'':'none';
+    if(!seen)continue;
+    L.line.setAttribute('points',sx+','+sy+' '+(sx+(left?14:-14))+','+sy+' '+px+','+py);
+    L.dot.setAttribute('cx',px);L.dot.setAttribute('cy',py);
+    /* fainter while the spot is round the back */
+    const o=.45+.55*smooth((q[2]+12)/24);L.line.style.opacity=L.dot.style.opacity=o;
+  }
+}
 let yaw=-1.2,pitch=.08,zoom=1,peel=0,goal=null,inside=0,idle=true,timer,last=0;
 function render(now){
   const dt=last?Math.max(0,Math.min(.1,(now-last)/1000)):0;last=now;
@@ -80,7 +116,7 @@ function render(now){
   if(idle)yaw=(yaw+dt*.22)%(Math.PI*2);
   /* the outer layers thin out as you move in */
   peel+=(Math.max(inside,smooth((zoom-1.1)/1.2))-peel)*.07;
-  const fit=Math.min(W*.86/Math.max(size[0],size[2]),H*.58/size[1]),dist=420,focal=fit*zoom*dist*dpr;
+  const fit=Math.min(W*.86/Math.max(size[0],size[2]),H*.52/size[1]),dist=420,focal=fit*zoom*dist*dpr;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
   const rot=[cy,sx*sy,-cx*sy, 0,cx,sx, sy,-sx*cy,cx*cy];
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
@@ -101,6 +137,7 @@ function render(now){
   const s=now/1000;specks.sp.forEach((q,i)=>{const f=.5+.5*Math.sin(s*(1.2+q[3]*2)+q[3]*40);specks[i*4]=q[0]+Math.sin(s*.13+q[3]*9)*4;specks[i*4+1]=q[1]+Math.cos(s*.11+q[3]*7)*4;specks[i*4+2]=q[2];specks[i*4+3]=f*f*f*.8});
   set(points);gl.uniform1f(U(points,'scale'),dpr*6);gl.uniform3f(U(points,'tint'),1,.93,.55);gl.uniform1f(U(points,'hard'),0);
   gl.bindVertexArray(svao[0]);gl.bindBuffer(gl.ARRAY_BUFFER,svao[1]);gl.bufferSubData(gl.ARRAY_BUFFER,0,specks);gl.drawArrays(gl.POINTS,0,150);
+  lead(rot,focal,dist,dpr,W,H);
   requestAnimationFrame(render);
 }
 const touches=new Map();let pinch=0;
@@ -116,6 +153,6 @@ $('close').onclick=()=>{goal=2;inside=1;idle=true};
 $('fit').onclick=()=>{goal=1;inside=0;idle=true};
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r});
 Promise.all([get('data/kidney.json?v=1').then(r=>r.json()),get('data/kidney.bin?v=1').then(r=>r.arrayBuffer())]).then(([m,b])=>{
-  build(m,b);const q=new URLSearchParams(location.search);if(q.get('z')){zoom=+q.get('z');idle=false}if(q.get('y'))yaw=+q.get('y');
+  build(m,b);anchors();const q=new URLSearchParams(location.search);if(q.get('z')){zoom=+q.get('z');idle=false}if(q.get('y'))yaw=+q.get('y');
   requestAnimationFrame(render)}).catch(e=>{console.error(e);fail()});
 })();
