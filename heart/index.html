@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00b3dc">
+<title>Heart — a beating human heart in 3D</title>
+<meta name="description" content="Human reference heart and great vessels from the Human Reference Atlas, beating in 3D.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css?v=36">
+<style>
+.heart-app h1{position:relative;display:inline-block;margin-top:.7rem}
+.heart-app h1 .rest{position:static}
+.heart-app h1 .eyebrow{left:50%;bottom:100%;margin-bottom:1.1em;transform:translateX(-50%);padding-left:.16em;white-space:nowrap}
+.heart-app .masthead{left:1.5rem}
+.heart-app .topright{top:calc(var(--safe-top) - .6rem)}
+.heart-app #field{touch-action:none}
+.heart-app .tags{list-style:none;margin:0;padding:0}
+.heart-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none;transition:opacity .6s}
+.heart-app .tags li.on{color:#fff}
+.heart-app .tags i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.7em}
+.heart-app .tags li[style*="right:"] i{float:right;margin:.2em 0 0 .7em}
+.heart-app .footer .link{display:block;margin-left:auto}
+.heart-app.open .tags{display:none}
+.heart-app .pick{position:absolute;z-index:4;left:1.5rem;bottom:var(--safe-bottom);display:flex;align-items:center;gap:.8rem;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828}
+.heart-app .pick .link{padding:.25rem .2rem;color:#282828}
+.heart-app .credit{max-height:64vh}
+.heart-app .credit dl{grid-template-columns:1fr;gap:.2rem}
+.heart-app .credit dd{margin-bottom:.6rem}
+</style>
+</head>
+<body>
+<main class="neuron-app heart-app">
+  <canvas id="field" aria-label="Human heart in 3D. Drag to turn, pinch to zoom."></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="masthead"><h1>H<span class="rest">eart<span class="eyebrow">Human, beating</span></span></h1></header>
+  <div class="topright"><button class="link" id="about" aria-expanded="false" aria-controls="credit">About this model</button></div>
+  <aside class="credit" id="credit" hidden>
+    <button class="close" id="closeCredit" aria-label="Close">Close</button>
+    <p class="eyebrow">About and credit</p>
+    <dl>
+      <dt>What you see</dt><dd>A reference model of an adult male’s heart: chambers, valves, coronary arteries and cardiac veins, the aorta and its upper branches, the lung vessels and the large veins.</dd>
+      <dt>What it is</dt><dd>An anatomical model made by a medical illustrator and reviewed by organ experts. It is not a raw scan of one person’s heart. The atlas’s male reference body is based on the Visible Human male.</dd>
+      <dt>Data</dt><dd>HuBMAP CCF 3D Reference Object Library, release v1.2, files VH_M_Heart and VH_M_Blood_Vasculature. Browne, Cross, Herr, Record, Quardokus, Bueckle and Börner. <a href="https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html">Library page</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</dd>
+      <dt>Changes</dt><dd>Only heart-area vessels kept, coronaries drawn slightly thicker; the lower aorta and lower vena cava are cut off. Coordinates rounded and recentered, surfaces smooth shaded, distance along each vessel computed for the flow.</dd>
+      <dt>Not complete</dt><dd>These files have no separate main trunk for the left anterior descending or circumflex coronary arteries, so some branches may look detached.</dd>
+      <dt>Not from the model</dt><dd>Colors, see-through walls, texture, lighting, specks and the build-up. The heartbeat, vessel swelling and the light showing blood are illustrations with chosen size and timing, slowed down. The order follows physiology: upper chambers, then lower chambers, with the coronary arteries filling as the heart relaxes.</dd>
+    </dl>
+    <p class="fine">For illustration only. Not for medical use.</p>
+  </aside>
+  <ul class="tags"><li data-part="aorta" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#e6211a"></i>Aorta</li><li data-part="coronary" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#ffde14"></i>Coronaries</li><li data-part="chambers" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#ed8580"></i>Chambers</li><li data-part="lungart" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#758cbd"></i>Lung arteries</li><li data-part="lungvein" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#fa8c73"></i>Lung veins</li><li data-part="veins" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#383d4d"></i>Veins</li></ul>
+  <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button><button class="link" id="again">Build again</button></footer>
+  <p class="offline-notice" id="offline" hidden>Could not draw the heart on this device.</p>
+</main>
+<script src="heart.js?v=1"></script>
+</body>
+</html>
