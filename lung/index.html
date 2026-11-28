@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00b3dc">
+<title>Lung — human lungs and airways in 3D</title>
+<meta name="description" content="Human reference lungs and airway tree from the Human Reference Atlas, in 3D.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css?v=36">
+<style>
+.lung-app h1{position:relative;display:inline-block;margin-top:.7rem}
+.lung-app h1 .rest{position:static}
+.lung-app h1 .eyebrow{left:50%;bottom:100%;margin-bottom:1.1em;transform:translateX(-50%);padding-left:.16em;white-space:nowrap}
+.lung-app .masthead{left:1.5rem}
+.lung-app .topright{top:calc(var(--safe-top) - .6rem)}
+.lung-app #field{touch-action:none}
+.lung-app .tags{list-style:none;margin:0;padding:0}
+.lung-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none}
+.lung-app .leads{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+.lung-app.open .tags,.lung-app.open .leads{display:none}
+.lung-app .pick{position:absolute;z-index:4;left:1.5rem;bottom:var(--safe-bottom);display:flex;align-items:center;gap:.8rem;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828}
+.lung-app .pick .link{padding:.25rem .2rem;color:#282828}
+.lung-app .credit{max-height:64vh}
+.lung-app .credit dl{grid-template-columns:1fr;gap:.2rem}
+.lung-app .credit dd{margin-bottom:.6rem}
+</style>
+</head>
+<body>
+<main class="neuron-app lung-app">
+  <canvas id="field" aria-label="Human lungs in 3D. Drag to turn, pinch to zoom."></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="masthead"><h1>L<span class="rest">ung<span class="eyebrow">Human airways</span></span></h1></header>
+  <div class="topright"><button class="link" id="about" aria-expanded="false" aria-controls="credit">About this model</button></div>
+  <aside class="credit" id="credit" hidden>
+    <button class="close" id="closeCredit" aria-label="Close">Close</button>
+    <p class="eyebrow">About and credit</p>
+    <dl>
+      <dt>What you see</dt><dd>A reference model of an adult male’s airway and lungs: voice box, windpipe, cartilage, the branching bronchi, and both lungs divided into bronchopulmonary segments.</dd>
+      <dt>What it is</dt><dd>An anatomical model made by a medical illustrator and reviewed by organ experts. It is not a raw scan of one person’s lungs. The atlas’s male reference body is based on the Visible Human male.</dd>
+      <dt>Data</dt><dd>HuBMAP CCF 3D Reference Object Library, release v1.2, file VH_M_Lung. Browne, Cross, Herr, Record, Quardokus, Bueckle and Börner. <a href="https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html">Library page</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</dd>
+      <dt>Changes</dt><dd>Coordinates rounded and recentered, surfaces smooth shaded, the small hilum pieces left out.</dd>
+      <dt>Not from the model</dt><dd>Colors, see-through lungs, texture, lighting and floating specks. The breathing motion and the glow moving along the airway are illustrations: down on the breath in, up on the breath out. Their size and timing are chosen, not measured.</dd>
+    </dl>
+    <p class="fine">For illustration only. Not for medical use.</p>
+  </aside>
+  <svg class="leads" id="leads" aria-hidden="true"></svg>
+  <ul class="tags"><li data-part="larynx" data-color="#f6f3e8" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)">Voice box</li><li data-part="trachea" data-color="#ffe21a" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)">Windpipe</li><li data-part="lobeR" data-color="#e8a8a0" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)">Right lung</li><li data-part="main" data-color="#ffe21a" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)">Main bronchi</li><li data-part="bronchi" data-color="#ffe21a" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)">Bronchi</li><li data-part="lobeL" data-color="#e8a8a0" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)">Left lung</li></ul>
+  <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button></footer>
+  <p class="offline-notice" id="offline" hidden>Could not draw the lungs on this device.</p>
+</main>
+<script src="lung.js?v=1"></script>
+</body>
+</html>
