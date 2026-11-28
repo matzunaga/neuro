@@ -17,6 +17,7 @@
 .lung-app #field{touch-action:none}
 .lung-app .tags{list-style:none;margin:0;padding:0}
 .lung-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none;transition:opacity .6s}
+.lung-app .tags li.on{color:#fff}
 .lung-app .tags i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.7em}
 .lung-app .tags li[style*="right:"] i{float:right;margin:.2em 0 0 .7em}
 .lung-app .footer .link{display:block;margin-left:auto}
@@ -46,10 +47,10 @@
     </dl>
     <p class="fine">For illustration only. Not for medical use.</p>
   </aside>
-  <ul class="tags"><li data-part="larynx" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#f6f3e8"></i>Voice box</li><li data-part="trachea" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#ffe21a"></i>Windpipe</li><li data-part="lobeR" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#e8a8a0"></i>Right lung</li><li data-part="main" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#ffe21a"></i>Main bronchi</li><li data-part="bronchi" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#ffe21a"></i>Bronchi</li><li data-part="lobeL" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#e8a8a0"></i>Left lung</li></ul>
+  <ul class="tags"><li data-part="larynx" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#f6f3e8"></i>Voice box</li><li data-part="trachea" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#f59e00"></i>Windpipe</li><li data-part="lobeR" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#e8a8a0"></i>Right lung</li><li data-part="main" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#ffe21a"></i>Main bronchi</li><li data-part="bronchi" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#fffaad"></i>Bronchi</li><li data-part="lobeL" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#e8a8a0"></i>Left lung</li></ul>
   <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button><button class="link" id="again">Build again</button></footer>
   <p class="offline-notice" id="offline" hidden>Could not draw the lungs on this device.</p>
 </main>
-<script src="lung.js?v=2"></script>
+<script src="lung.js?v=3"></script>
 </body>
 </html>

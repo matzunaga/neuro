@@ -10,7 +10,7 @@ const CAMERA=`uniform mat3 rot;uniform float dist,focal;uniform vec2 view;
 vec4 project(vec3 q){float z=dist-q.z;return vec4(q.x*focal/view.x*2.,q.y*focal/view.y*2.-.16*z,(z-dist)/600.*z,z);}`;
 const solid=program(CAMERA+`layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 vn,vq,vp,vm;
 void main(){vq=rot*p;vn=rot*n;vp=p;vm=n;gl_Position=project(vq);}`,
-`in vec3 vn,vq,vp,vm;uniform float dist,opacity,edge,glass;uniform vec3 base,shade;uniform mat3 rot;uniform vec3 origin;uniform float radius,sheen;out vec4 o;
+`in vec3 vn,vq,vp,vm;uniform float dist,opacity,edge,glass;uniform vec3 base,shade;uniform mat3 rot;uniform vec3 origin;uniform float radius,sheen;uniform float dim;out vec4 o;
 float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
@@ -29,9 +29,12 @@ void main(){float reach=length(vp-origin);if(reach>radius)discard;
  /* bright rim where the part is still being drawn */
  float edgeLight=radius<900.?exp(-pow((radius-reach)/5.,2.)):0.;
  c=mix(c,vec3(1.,.97,.8),edgeLight);a=clamp(a+edgeLight*.5,0.,1.);
+ /* while building, everything but the newest piece steps back */
+ c=mix(c,vec3(.10,.66,.82),dim*.62);if(glass>.5)a*=1.-dim*.45;
  o=vec4(c*a,a);}`);
 const points=program(CAMERA+`layout(location=0) in vec4 p;uniform float scale;out float a;
-void main(){vec3 q=rot*p.xyz;gl_Position=project(q);a=p.w;gl_PointSize=clamp(scale*dist/max(dist-q.z,1.),1.5,48.);}`,
+uniform float lift;
+void main(){vec3 q=rot*p.xyz;gl_Position=project(q);vec4 f=project(q+vec3(0.,0.,lift));gl_Position.z=f.z/f.w*gl_Position.w;a=p.w;gl_PointSize=clamp(scale*dist/max(dist-q.z,1.),1.5,48.);}`,
 `in float a;uniform vec3 tint;uniform float hard;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*2.;float v=a*smoothstep(1.,hard,d);o=vec4(tint*v,v);}`);
 const U=(p,n)=>gl.getUniformLocation(p,n);
 
@@ -82,7 +85,8 @@ function build(meta,bin){
 const STEPS=[['hilum'],['papilla'],['pyramid'],['column'],['cortex'],['capsule']],STEP=1.1,BUILT=.3+STEPS.length*STEP;
 const frozen=new URLSearchParams(location.search).get('b');let born=null,age=0,moved=false;
 const grown=k=>clamp((age-.3-STEPS.findIndex(s=>s.includes(k))*STEP)/STEP);
-function reveal(p){const g=grown(p.kind);gl.uniform3fv(U(solid,'origin'),p.from);gl.uniform1f(U(solid,'radius'),g>=1?1000:g*p.reach);return g}
+let now_=-1,fading=0;
+function reveal(p){gl.uniform1f(U(solid,'dim'),now_>=0&&!STEPS[now_].includes(p.kind)?fading:0);const g=grown(p.kind);gl.uniform3fv(U(solid,'origin'),p.from);gl.uniform1f(U(solid,'radius'),g>=1?1000:g*p.reach);return g}
 let yaw=-1.2,pitch=.08,zoom=1,peel=0,goal=null,inside=0,idle=true,timer,last=0;
 function render(now){
   const dt=last?Math.max(0,Math.min(.1,(now-last)/1000)):0;last=now;
@@ -94,7 +98,10 @@ function render(now){
   /* start close on the first piece and ease back as the rest arrives */
   if(!moved&&frozen!==null||!moved&&building)zoom=1.6-.6*smooth((age-.3)/(BUILT-.3));
   else if(!moved&&age<BUILT+.5)zoom=1;
-  document.querySelectorAll('.tags li').forEach(li=>li.style.opacity=grown(li.dataset.part)>0?1:0);
+  now_=building?Math.max(0,Math.min(STEPS.length-1,Math.floor((age-.3)/STEP))):-1;
+  fading=building?smooth((BUILT-age)/.5):0;
+  document.querySelectorAll('.tags li').forEach(li=>{const k=li.dataset.part,on=building&&STEPS[now_].includes(k);
+    li.style.opacity=grown(k)>0?(building&&!on?.4:1):0;li.classList.toggle('on',on)});
   if(idle&&!building)yaw=(yaw+dt*.22)%(Math.PI*2);
   /* the outer layers thin out as you move in */
   peel+=(Math.max(inside,building?0:smooth((zoom-1.1)/1.2))-peel)*.07;
@@ -111,13 +118,13 @@ function render(now){
   gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
   /* drops glow inside their pyramids */
   paths.forEach((p,i)=>{p.t=(p.t+p.v*dt)%1;const t=p.t,u=1-t;for(let k=0;k<3;k++)drops[i*4+k]=u*u*p.a[k]+2*u*t*p.b[k]+t*t*p.c[k];drops[i*4+3]=smooth(t*6)*smooth((1-t)*8)*smooth(grown('column')*2)});
-  set(points);gl.disable(gl.DEPTH_TEST);gl.uniform1f(U(points,'scale'),dpr*(2.6+zoom*1.6));gl.uniform3f(U(points,'tint'),1,.89,.12);gl.uniform1f(U(points,'hard'),.55);
+  set(points);gl.uniform1f(U(points,'lift'),9.);gl.uniform1f(U(points,'scale'),dpr*(2.6+zoom*1.6));gl.uniform3f(U(points,'tint'),1,.89,.12);gl.uniform1f(U(points,'hard'),.55);
   gl.bindVertexArray(dvao);gl.bindBuffer(gl.ARRAY_BUFFER,dbuf);gl.bufferSubData(gl.ARRAY_BUFFER,0,drops);gl.drawArrays(gl.POINTS,0,paths.length);
   gl.enable(gl.DEPTH_TEST);set(solid);gl.enable(gl.CULL_FACE);
   for(const face of[gl.FRONT,gl.BACK]){gl.cullFace(face);for(const k of['hilum','column','cortex','capsule'])for(const p of parts)if(p.kind===k)draw(p,1)}
   gl.disable(gl.CULL_FACE);
   const s=now/1000;specks.sp.forEach((q,i)=>{const f=.5+.5*Math.sin(s*(1.2+q[3]*2)+q[3]*40);specks[i*4]=q[0]+Math.sin(s*.13+q[3]*9)*4;specks[i*4+1]=q[1]+Math.cos(s*.11+q[3]*7)*4;specks[i*4+2]=q[2];specks[i*4+3]=f*f*f*.8});
-  set(points);gl.uniform1f(U(points,'scale'),dpr*6);gl.uniform3f(U(points,'tint'),1,.93,.55);gl.uniform1f(U(points,'hard'),0);
+  set(points);gl.uniform1f(U(points,'scale'),dpr*6);gl.uniform3f(U(points,'tint'),1,.93,.55);gl.uniform1f(U(points,'lift'),0);gl.uniform1f(U(points,'hard'),0);
   gl.bindVertexArray(svao[0]);gl.bindBuffer(gl.ARRAY_BUFFER,svao[1]);gl.bufferSubData(gl.ARRAY_BUFFER,0,specks);gl.drawArrays(gl.POINTS,0,150);
   requestAnimationFrame(render);
 }

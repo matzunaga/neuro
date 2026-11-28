@@ -14,7 +14,7 @@ vec3 breathe(vec3 p){float low=smoothstep(90.,-150.,p.y),side=smoothstep(5.,110.
  return p+vec3(p.x*.07*side,-14.*low*low,p.z*.08*side)*breath;}`;
 const solid=program(CAMERA+BREATH+`layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 vn,vq,vp,vm;
 void main(){vq=rot*breathe(p);vn=rot*n;vp=p;vm=n;gl_Position=project(vq);}`,
-`in vec3 vn,vq,vp,vm;uniform float dist,opacity,edge,glass;uniform vec3 base,shade;uniform mat3 rot;uniform float wave,airway;uniform vec3 origin;uniform float radius,sheen;out vec4 o;
+`in vec3 vn,vq,vp,vm;uniform float dist,opacity,edge,glass;uniform vec3 base,shade;uniform mat3 rot;uniform float wave,airway;uniform vec3 origin;uniform float radius,sheen;uniform float dim;out vec4 o;
 float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
  return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
@@ -39,6 +39,8 @@ void main(){float reach=length(vp-origin);if(reach>radius)discard;
  /* bright rim where the part is still being drawn */
  float edgeLight=radius<900.?exp(-pow((radius-reach)/5.,2.)):0.;
  c=mix(c,vec3(1.,.97,.8),edgeLight);a=clamp(a+edgeLight*.5,0.,1.);
+ /* while building, everything but the newest piece steps back */
+ c=mix(c,vec3(.10,.66,.82),dim*.62);if(glass>.5)a*=1.-dim*.45;
  o=vec4(c*a,a);}`);
 const points=program(CAMERA+`layout(location=0) in vec4 p;uniform float scale;out float a;
 void main(){vec3 q=rot*p.xyz;gl_Position=project(q);a=p.w;gl_PointSize=clamp(scale*dist/max(dist-q.z,1.),1.5,48.);}`,
@@ -49,9 +51,9 @@ const U=(p,n)=>gl.getUniformLocation(p,n);
 const LOOK={
  larynx:{base:[.96,.95,.91],shade:[.22,.42,.52]},
  rings:{base:[.96,.95,.91],shade:[.22,.42,.52]},
- trachea:{base:[1,.87,.08],shade:[.50,.40,.02],air:1},
+ trachea:{base:[.96,.62,.0],shade:[.46,.27,.0],air:1},
  main:{base:[1,.87,.08],shade:[.50,.40,.02],air:1},
- bronchi:{base:[1,.87,.08],shade:[.50,.40,.02],air:1},
+ bronchi:{base:[1,.98,.68],shade:[.46,.46,.24],air:1},
  lobeR:{base:[.96,.70,.68],shade:[.42,.30,.45],out:[.22,.42],in:[.03,.16],sheen:1},
  lobeL:{base:[.96,.70,.68],shade:[.42,.30,.45],out:[.22,.42],in:[.03,.16],sheen:1}};
 let parts=[],size,svao,specks,breath=0;
@@ -81,7 +83,8 @@ function build(meta,bin){
 const STEPS=[['trachea'],['main'],['bronchi'],['rings','larynx'],['lobeR','lobeL']],STEP=1.4,BUILT=.3+STEPS.length*STEP;
 const frozen=new URLSearchParams(location.search).get('b');let born=null,age=0,moved=false;
 const grown=k=>clamp((age-.3-STEPS.findIndex(s=>s.includes(k))*STEP)/STEP);
-function reveal(p){const g=grown(p.kind);gl.uniform3fv(U(solid,'origin'),p.from);gl.uniform1f(U(solid,'radius'),g>=1?1000:g*p.reach);return g}
+let now_=-1,fading=0;
+function reveal(p){gl.uniform1f(U(solid,'dim'),now_>=0&&!STEPS[now_].includes(p.kind)?fading:0);const g=grown(p.kind);gl.uniform3fv(U(solid,'origin'),p.from);gl.uniform1f(U(solid,'radius'),g>=1?1000:g*p.reach);return g}
 let yaw=-.35,pitch=.05,zoom=1,peel=0,goal=null,inside=0,idle=true,timer,last=0;
 function render(now){
   const dt=last?Math.max(0,Math.min(.1,(now-last)/1000)):0;last=now;
@@ -93,7 +96,10 @@ function render(now){
   /* start close on the first piece and ease back as the rest arrives */
   if(!moved&&frozen!==null||!moved&&building)zoom=1.6-.6*smooth((age-.3)/(BUILT-.3));
   else if(!moved&&age<BUILT+.5)zoom=1;
-  document.querySelectorAll('.tags li').forEach(li=>li.style.opacity=grown(li.dataset.part)>0?1:0);
+  now_=building?Math.max(0,Math.min(STEPS.length-1,Math.floor((age-.3)/STEP))):-1;
+  fading=building?smooth((BUILT-age)/.5):0;
+  document.querySelectorAll('.tags li').forEach(li=>{const k=li.dataset.part,on=building&&STEPS[now_].includes(k);
+    li.style.opacity=grown(k)>0?(building&&!on?.4:1):0;li.classList.toggle('on',on)});
   if(idle&&!building)yaw=(yaw+dt*.22)%(Math.PI*2);
   /* the outer layers thin out as you move in */
   peel+=(Math.max(inside,building?0:smooth((zoom-1.1)/1.2))-peel)*.07;
