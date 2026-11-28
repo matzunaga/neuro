@@ -16,9 +16,11 @@
 .kidney-app .topright{top:calc(var(--safe-top) - .6rem)}
 .kidney-app #field{touch-action:none}
 .kidney-app .tags{list-style:none;margin:0;padding:0}
-.kidney-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none}
-.kidney-app .leads{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
-.kidney-app.open .tags,.kidney-app.open .leads{display:none}
+.kidney-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none;transition:opacity .6s}
+.kidney-app .tags i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.7em}
+.kidney-app .tags li[style*="right:"] i{float:right;margin:.2em 0 0 .7em}
+.kidney-app .footer .link{display:block;margin-left:auto}
+.kidney-app.open .tags{display:none}
 .kidney-app .pick{position:absolute;z-index:4;left:1.5rem;bottom:var(--safe-bottom);display:flex;align-items:center;gap:.8rem;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828}
 .kidney-app .pick .link{padding:.25rem .2rem;color:#282828}
 .kidney-app .credit{max-height:64vh}
@@ -40,15 +42,14 @@
       <dt>What it is</dt><dd>An anatomical model made by a medical illustrator and reviewed by organ experts. It is not a raw scan of one kidney. The atlas’s male reference body is based on the Visible Human male.</dd>
       <dt>Data</dt><dd>HuBMAP CCF 3D Reference Object Library, release v1.2, file VH_M_Kidney_L. Browne, Cross, Herr, Record, Quardokus, Bueckle and Börner. <a href="https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html">Library page</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</dd>
       <dt>Changes</dt><dd>Coordinates rounded and recentered, surfaces smooth shaded.</dd>
-      <dt>Not from the model</dt><dd>Colors, see-through layers, grainy texture, lighting, floating specks and the moving drops. The drops suggest the direction urine drains, from the cortex through the pyramids to their tips; their paths, number and speed are invented. Blood vessels and the ureter are not in this file.</dd>
+      <dt>Not from the model</dt><dd>Colors, see-through layers, grainy texture, lighting, floating specks, the build-up sequence and the moving drops. The drops suggest the direction urine drains, from the cortex through the pyramids to their tips; their paths, number and speed are invented. Blood vessels and the ureter are not in this file.</dd>
     </dl>
     <p class="fine">For illustration only. Not for medical use.</p>
   </aside>
-  <svg class="leads" id="leads" aria-hidden="true"></svg>
-  <ul class="tags"><li data-part="capsule" data-color="#f6f3e8" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)">Capsule</li><li data-part="cortex" data-color="#f6f3e8" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)">Cortex</li><li data-part="column" data-color="#f2e0c7" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)">Columns</li><li data-part="pyramid" data-color="#e5201a" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)">Pyramids</li><li data-part="papilla" data-color="#ffe21a" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)">Papillae</li><li data-part="hilum" data-color="#282828" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)">Hilum</li></ul>
-  <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button></footer>
+  <ul class="tags"><li data-part="capsule" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#f6f3e8"></i>Capsule</li><li data-part="cortex" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#f6f3e8"></i>Cortex</li><li data-part="column" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#f2e0c7"></i>Columns</li><li data-part="pyramid" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#e5201a"></i>Pyramids</li><li data-part="papilla" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#ffe21a"></i>Papillae</li><li data-part="hilum" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#9fb6c6"></i>Hilum</li></ul>
+  <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button><button class="link" id="again">Build again</button></footer>
   <p class="offline-notice" id="offline" hidden>Could not draw the kidney on this device.</p>
 </main>
-<script src="kidney.js?v=3"></script>
+<script src="kidney.js?v=4"></script>
 </body>
 </html>

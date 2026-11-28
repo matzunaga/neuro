@@ -16,9 +16,11 @@
 .lung-app .topright{top:calc(var(--safe-top) - .6rem)}
 .lung-app #field{touch-action:none}
 .lung-app .tags{list-style:none;margin:0;padding:0}
-.lung-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none}
-.lung-app .leads{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
-.lung-app.open .tags,.lung-app.open .leads{display:none}
+.lung-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none;transition:opacity .6s}
+.lung-app .tags i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.7em}
+.lung-app .tags li[style*="right:"] i{float:right;margin:.2em 0 0 .7em}
+.lung-app .footer .link{display:block;margin-left:auto}
+.lung-app.open .tags{display:none}
 .lung-app .pick{position:absolute;z-index:4;left:1.5rem;bottom:var(--safe-bottom);display:flex;align-items:center;gap:.8rem;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828}
 .lung-app .pick .link{padding:.25rem .2rem;color:#282828}
 .lung-app .credit{max-height:64vh}
@@ -40,15 +42,14 @@
       <dt>What it is</dt><dd>An anatomical model made by a medical illustrator and reviewed by organ experts. It is not a raw scan of one person’s lungs. The atlas’s male reference body is based on the Visible Human male.</dd>
       <dt>Data</dt><dd>HuBMAP CCF 3D Reference Object Library, release v1.2, file VH_M_Lung. Browne, Cross, Herr, Record, Quardokus, Bueckle and Börner. <a href="https://hubmapconsortium.github.io/ccf/pages/ccf-3d-reference-library.html">Library page</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</dd>
       <dt>Changes</dt><dd>Coordinates rounded and recentered, surfaces smooth shaded, the small hilum pieces left out.</dd>
-      <dt>Not from the model</dt><dd>Colors, see-through lungs, texture, lighting and floating specks. The breathing motion and the glow moving along the airway are illustrations: down on the breath in, up on the breath out. Their size and timing are chosen, not measured.</dd>
+      <dt>Not from the model</dt><dd>Colors, see-through lungs, texture, lighting, floating specks, the build-up sequence and the bands of light on the lung walls. The breathing motion and the glow moving along the airway are illustrations: down on the breath in, up on the breath out. Their size and timing are chosen, not measured.</dd>
     </dl>
     <p class="fine">For illustration only. Not for medical use.</p>
   </aside>
-  <svg class="leads" id="leads" aria-hidden="true"></svg>
-  <ul class="tags"><li data-part="larynx" data-color="#f6f3e8" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)">Voice box</li><li data-part="trachea" data-color="#ffe21a" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)">Windpipe</li><li data-part="lobeR" data-color="#e8a8a0" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)">Right lung</li><li data-part="main" data-color="#ffe21a" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)">Main bronchi</li><li data-part="bronchi" data-color="#ffe21a" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)">Bronchi</li><li data-part="lobeL" data-color="#e8a8a0" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)">Left lung</li></ul>
-  <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button></footer>
+  <ul class="tags"><li data-part="larynx" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#f6f3e8"></i>Voice box</li><li data-part="trachea" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#ffe21a"></i>Windpipe</li><li data-part="lobeR" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#e8a8a0"></i>Right lung</li><li data-part="main" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#ffe21a"></i>Main bronchi</li><li data-part="bronchi" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#ffe21a"></i>Bronchi</li><li data-part="lobeL" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#e8a8a0"></i>Left lung</li></ul>
+  <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button><button class="link" id="again">Build again</button></footer>
   <p class="offline-notice" id="offline" hidden>Could not draw the lungs on this device.</p>
 </main>
-<script src="lung.js?v=1"></script>
+<script src="lung.js?v=2"></script>
 </body>
 </html>
