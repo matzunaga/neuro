@@ -7,7 +7,7 @@ const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true});if(!gl
 const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
 function program(vs,fs){const p=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(t);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);gl.attachShader(p,s)}gl.linkProgram(p);return p}
 const CAMERA=`uniform mat3 rot;uniform float dist,focal;uniform vec2 view;
-vec4 project(vec3 q){float z=dist-q.z;return vec4(q.x*focal/view.x*2.,q.y*focal/view.y*2.-.1*z,(z-dist)/600.*z,z);}`;
+vec4 project(vec3 q){float z=dist-q.z;return vec4(q.x*focal/view.x*2.,q.y*focal/view.y*2.-.16*z,(z-dist)/600.*z,z);}`;
 const solid=program(CAMERA+`layout(location=0) in vec3 p;layout(location=1) in vec3 n;out vec3 vn,vq,vp,vm;
 void main(){vq=rot*p;vn=rot*n;vp=p;vm=n;gl_Position=project(vq);}`,
 `in vec3 vn,vq,vp,vm;uniform float dist,opacity,edge,glass;uniform vec3 base,shade;uniform mat3 rot;out vec4 o;
@@ -96,7 +96,7 @@ function lead(rot,focal,dist,dpr,W,H){
   const base=$('leads').getBoundingClientRect();
   for(const L of leads){
     const[x,y,z]=L.p,q=[0,1,2].map(k=>rot[k]*x+rot[3+k]*y+rot[6+k]*z),f=focal/(dist-q[2])/dpr;
-    const px=W/2+q[0]*f,py=H*.55-q[1]*f,r=L.li.getBoundingClientRect();
+    const px=W/2+q[0]*f,py=H*.58-q[1]*f,r=L.li.getBoundingClientRect();
     const left=r.left-base.left<W/2,sx=left?r.right-base.left+8:r.left-base.left-8,sy=r.top-base.top+r.height/2;
     const seen=px>8&&px<W-8&&py>8&&py<H-8;
     L.line.style.display=L.dot.style.display=seen?'':'none';
@@ -116,7 +116,7 @@ function render(now){
   if(idle)yaw=(yaw+dt*.22)%(Math.PI*2);
   /* the outer layers thin out as you move in */
   peel+=(Math.max(inside,smooth((zoom-1.1)/1.2))-peel)*.07;
-  const fit=Math.min(W*.86/Math.max(size[0],size[2]),H*.52/size[1]),dist=420,focal=fit*zoom*dist*dpr;
+  const fit=Math.min(W*.86/Math.max(size[0],size[2]),H*.50/size[1]),dist=420,focal=fit*zoom*dist*dpr;
   const cy=Math.cos(yaw),sy=Math.sin(yaw),cx=Math.cos(pitch),sx=Math.sin(pitch);
   const rot=[cy,sx*sy,-cx*sy, 0,cx,sx, sy,-sx*cy,cx*cy];
   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
