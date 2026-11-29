@@ -61,7 +61,7 @@ $('close').onclick=()=>{goal=[2.5,pitch];request()};
 paint();
 addEventListener('resize',()=>{if(count)request()});
 const get=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return r});
-Promise.all([get('data/mesh.json?v=1').then(r=>r.json()),get('data/mesh.bin.gz?v=1').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())]).then(([m,b])=>{
+Promise.all([get('data/mesh.json?v=2').then(r=>r.json()),get('data/mesh.bin.gz?v=2').then(r=>new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())]).then(([m,b])=>{
   build(m,b);const q=new URLSearchParams(location.search);if(q.get('z'))zoom=+q.get('z');if(q.get('p'))pitch=+q.get('p');if(q.get('y'))yaw=+q.get('y');if(q.get('s')){sem=+q.get('s');paint()}
   $('offline').hidden=true;dirty=false;request()}).catch(e=>{console.error(e);fail()});
 })();
