@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00b3dc">
+<title>Neutrophil — the shape of a white blood cell</title>
+<meta name="description" content="A 3D model of a neutrophil, sculpted after an electron microscope photo.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css?v=36">
+<style>
+.shape-app h1{position:relative;display:inline-block;margin-top:.7rem}
+.shape-app h1 .rest{position:static}
+.shape-app h1 .eyebrow{left:50%;bottom:100%;margin-bottom:1.1em;transform:translateX(-50%);padding-left:.16em;white-space:nowrap}
+.shape-app .masthead{left:1.5rem}
+.shape-app .topright{top:calc(var(--safe-top) - .6rem)}
+.shape-app #field{touch-action:none}
+.shape-app .tags{list-style:none;margin:0;padding:0}
+.shape-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none;transition:opacity .6s}
+.shape-app .tags li.on{color:#fff}
+.shape-app .tags i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.7em}
+.shape-app .tags li[style*="right:"] i{float:right;margin:.2em 0 0 .7em}
+.shape-app .footer .link{display:block;margin-left:auto}
+.shape-app.open .tags{display:none}
+.shape-app .pick{position:absolute;z-index:4;left:1.5rem;bottom:var(--safe-bottom);display:flex;align-items:center;gap:.8rem;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828}
+.shape-app .pick .link{padding:.25rem .2rem;color:#282828}
+.shape-app .credit{max-height:64vh}
+.shape-app .credit dl{grid-template-columns:1fr;gap:.2rem}
+.shape-app .credit dd{margin-bottom:.6rem}
+/* the title grows on wide screens, so the legend moves down with it */
+.shape-app .tags li{translate:0 max(0px,calc(clamp(3rem,13vw,6.5rem) - 3.2rem))}
+.shape-app.sem,.shape-app.sem .vignette{background:#050505}
+.shape-app.sem .grain{display:none}
+.shape-app.sem .link,.shape-app.sem .footer{color:#f6f3e8}
+.shape-app.sem .credit .link,.shape-app.sem .credit a{color:inherit}
+</style>
+</head>
+<body>
+<main class="neuron-app shape-app">
+  <canvas id="field" aria-label="A neutrophil in 3D. Drag to turn, pinch to zoom."></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="masthead"><h1>N<span class="rest">eutrophil<span class="eyebrow">White blood cell</span></span></h1></header>
+  <div class="topright"><button class="link" id="about" aria-expanded="false" aria-controls="credit">About this cell</button></div>
+  <aside class="credit" id="credit" hidden>
+    <button class="close" id="closeCredit" aria-label="Close">Close</button>
+    <p class="eyebrow">About and credit</p>
+    <dl>
+      <dt>What you see</dt><dd>A 3D model of a neutrophil, a white blood cell, with its round body covered in short branching ridges, knobs and pits.</dd>
+      <dt>How it was made</dt><dd>Sculpted with code to resemble one scanning electron microscope photo of a neutrophil. It is not a scan or measured data, and the ridges are not copied one for one.</dd>
+      <dt>Invented</dt><dd>Everything the photo does not show, including the sides and back. Colors, lighting, shading and grain.</dd>
+    </dl>
+    <p class="fine">For illustration only. Not for medical use.</p>
+  </aside>
+  
+  <footer class="footer"><span class="controls"><button class="link" id="close">Close up</button></span><button class="link" id="front">Front</button><button class="link" id="look">Blue view</button></footer>
+  <p class="offline-notice" id="offline" >Loading the model…</p>
+</main>
+<script src="neutrophil.js?v=1"></script>
+</body>
+</html>
