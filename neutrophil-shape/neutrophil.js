@@ -6,21 +6,29 @@ const fail=()=>{$('offline').textContent='Could not draw the cell on this device
 const gl=cv.getContext('webgl2',{antialias:true,premultipliedAlpha:true});if(!gl)return fail();
 function program(vs,fs){const p=gl.createProgram();for(const[t,src]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const s=gl.createShader(t);gl.shaderSource(s,'#version 300 es\nprecision highp float;\n'+src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);gl.attachShader(p,s)}gl.linkProgram(p);return p}
 const prog=program(`uniform mat3 rot;uniform float dist,focal;uniform vec2 view,pan;
-layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float ao;out vec3 vn,vq;out float va;
-void main(){vec3 q=rot*p;vq=q;vn=rot*n;va=ao;float z=dist-q.z;gl_Position=vec4(q.x*focal/view.x*2.+pan.x*z,q.y*focal/view.y*2.+pan.y*z,(z-dist)/4.*z,z);}`,
-`in vec3 vn,vq;in float va;uniform float dist,sem,px;out vec4 o;
-void main(){vec3 n=normalize(vn),eye=normalize(vec3(0.,0.,dist)-vq),key=normalize(vec3(-.6,.65,.45));
- if(dot(n,eye)<0.)n=-n;
- float lit=dot(n,key)*.5+.5,rim=pow(1.-abs(dot(n,eye)),2.5),spec=pow(max(dot(reflect(-key,n),eye),0.),24.),open_=pow(va,1.5);
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in float ao;out vec3 vn,vq,vm,vg;out float va;
+void main(){vec3 q=rot*p;vq=q;vn=rot*n;va=ao;vm=p;vg=n;float z=dist-q.z;gl_Position=vec4(q.x*focal/view.x*2.+pan.x*z,q.y*focal/view.y*2.+pan.y*z,(z-dist)/4.*z,z);}`,
+`in vec3 vn,vq,vm,vg;in float va;uniform mat3 rot;uniform float dist,sem,px;out vec4 o;
+float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.17,.13));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+  mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+/* fine grain of the surface, worked out for every pixel so it stays sharp up close */
+float skin(vec3 p){return noise(p*90.)*.65+noise(p*210.+7.3)*.35;}
+void main(){float px_=length(fwidth(vm)),seen=1.-smoothstep(.004,.012,px_),h0=skin(vm),e=.0016;
+ vec3 slope=(vec3(skin(vm+vec3(e,0,0)),skin(vm+vec3(0,e,0)),skin(vm+vec3(0,0,e)))-h0)/e,m=normalize(vg);slope-=m*dot(slope,m);
+ vec3 n=normalize(mix(normalize(vn),rot*normalize(m-slope*.0065),seen)),eye=normalize(vec3(0.,0.,dist)-vq),key=normalize(vec3(-.6,.65,.45));
+ vec3 g_=normalize(vn);if(dot(g_,eye)<0.){g_=-g_;n=-n;}
+ float lit=dot(n,key)*.5+.5,rim=pow(1.-max(dot(g_,eye),0.),2.5),spec=pow(max(dot(reflect(-key,n),eye),0.),24.),open_=pow(va,1.5);
  vec3 c=mix(vec3(.20,.34,.50),vec3(.98,.96,.90),lit*lit*1.1);
  c*=.30+.78*open_;
  c+=rim*vec3(.30,.60,.75)*.45*open_+spec*.22*open_;
  if(sem>.5){
    /* electron microscope look: gray, bright edges, dark hollows, film grain */
-   float g=(.12+.45*max(dot(n,normalize(vec3(.45,.65,.5))),0.)+.40*pow(1.-abs(dot(n,eye)),1.6))*(.32+.85*pow(va,1.4));
+   float g=(.12+.45*max(dot(n,normalize(vec3(.45,.65,.5))),0.)+.40*pow(1.-max(dot(g_,eye),0.),1.6)*.6)*(.32+.85*pow(va,1.4));
    float grain=fract(sin(dot(floor(gl_FragCoord.xy/px),vec2(12.9898,78.233)))*43758.5453)-.5;
-   c=vec3(clamp(g*1.1+grain*.14,0.,1.));}
- o=vec4(c,1.);}`);
+   c=vec3(clamp(g*1.28+grain*.08,0.,1.));}
+ o=vec4(c*(1.+(h0-.5)*.22*seen),1.);}`);
 const U=n=>gl.getUniformLocation(prog,n);
 let count=0,size=[2.2,2.2,2.2],sem=1,yaw=0,pitch=0,zoom=1,goal=null,dirty=true,panX=0;
 const request=()=>{if(!dirty){dirty=true;requestAnimationFrame(render)}};
