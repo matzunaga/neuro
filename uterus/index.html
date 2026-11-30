@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#00b3dc">
+<title>Uterus — female reproductive organs in 3D</title>
+<meta name="description" content="Reference uterus, fallopian tubes and ovaries from the Human Reference Atlas, in 3D.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../style.css?v=36">
+<style>
+.uterus-app h1{position:relative;display:inline-block;margin-top:.7rem}
+.uterus-app h1 .rest{position:static}
+.uterus-app h1 .eyebrow{left:50%;bottom:100%;margin-bottom:1.1em;transform:translateX(-50%);padding-left:.16em;white-space:nowrap}
+.uterus-app .masthead{left:1.5rem}
+.uterus-app .topright{top:calc(var(--safe-top) - .6rem)}
+.uterus-app #field{touch-action:none}
+.uterus-app .tags{list-style:none;margin:0;padding:0}
+.uterus-app .tags li{position:absolute;z-index:3;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828;pointer-events:none;transition:opacity .6s}
+.uterus-app .tags li.on{color:#fff}
+.uterus-app .tags i{display:inline-block;width:.7em;height:.7em;border-radius:50%;margin-right:.7em}
+.uterus-app .tags li[style*="right:"] i{float:right;margin:.2em 0 0 .7em}
+.uterus-app .footer .link{display:block;margin-left:auto}
+.uterus-app.open .tags{display:none}
+.uterus-app .pick{position:absolute;z-index:4;left:1.5rem;bottom:var(--safe-bottom);display:flex;align-items:center;gap:.8rem;font-size:.625rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#282828}
+.uterus-app .pick .link{padding:.25rem .2rem;color:#282828}
+.uterus-app .credit{max-height:64vh}
+.uterus-app .credit dl{grid-template-columns:1fr;gap:.2rem}
+.uterus-app .credit dd{margin-bottom:.6rem}
+/* the title grows on wide screens, so the legend moves down with it */
+.uterus-app .tags li{translate:0 max(0px,calc(clamp(3rem,13vw,6.5rem) - 3.2rem))}
+</style>
+</head>
+<body>
+<main class="neuron-app uterus-app">
+  <canvas id="field" aria-label="Uterus, tubes and ovaries in 3D. Drag to turn, pinch to zoom."></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <header class="masthead"><h1>U<span class="rest">terus<span class="eyebrow">Tubes and ovaries</span></span></h1></header>
+  <div class="topright"><button class="link" id="about" aria-expanded="false" aria-controls="credit">About this model</button></div>
+  <aside class="credit" id="credit" hidden>
+    <button class="close" id="closeCredit" aria-label="Close">Close</button>
+    <p class="eyebrow">About and credit</p>
+    <dl>
+      <dt>What you see</dt><dd>A reference model of an adult female’s uterus, cervix, fallopian tubes and ovaries.</dd>
+      <dt>What it is</dt><dd>An anatomical reference model from the Human Reference Atlas. It is a modeled reference, not a raw scan.</dd>
+      <dt>Data</dt><dd>HuBMAP Human Reference Atlas, files 3d-vh-f-uterus (v1.2), fallopian tube left and right (v1.2), ovary left and right (v1.3). <a href="https://humanatlas.io/3d-reference-library">Library page</a>. Licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</dd>
+      <dt>Changes</dt><dd>Parts grouped, recentered, scaled and rounded. The coarse ovary meshes are subdivided and smoothed.</dd>
+      <dt>Not included</dt><dd>Ligaments, blood vessels and the vagina are not part of these files.</dd>
+      <dt>Not from the model</dt><dd>Colors, see-through walls, texture, lighting, specks and the build-up.</dd>
+    </dl>
+    <p class="fine">For illustration only. Not for medical use.</p>
+  </aside>
+  <ul class="tags"><li data-part="uterus" style="left:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#f58a99"></i>Uterus</li><li data-part="cervix" style="left:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#db4d6b"></i>Cervix</li><li data-part="openings" style="left:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#ffde14"></i>Openings</li><li data-part="tubes" style="right:1.5rem;top:calc(var(--safe-top) + 6.4rem)"><i style="background:#fc9e8f"></i>Tubes</li><li data-part="fimbriae" style="right:1.5rem;top:calc(var(--safe-top) + 8.1rem)"><i style="background:#e62e38"></i>Fimbriae</li><li data-part="ovaries" style="right:1.5rem;top:calc(var(--safe-top) + 9.8rem)"><i style="background:#f7ebd1"></i>Ovaries</li></ul>
+  <footer class="footer"><span class="controls"><button class="link" id="close">Inside</button></span><button class="link" id="fit">Whole</button><button class="link" id="again">Build again</button></footer>
+  <p class="offline-notice" id="offline" hidden>Could not draw the model on this device.</p>
+</main>
+<script src="uterus.js?v=1"></script>
+</body>
+</html>
